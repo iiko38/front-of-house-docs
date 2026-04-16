@@ -1,0 +1,16 @@
+Front Of House public developer docs
+
+- README.md: public docs landing page
+- guides/partner-quickstart.md: core public quickstart for API and webhook integrations
+- guides/agent-testing.md: shortest path for external coding agents to self-serve setup and testing
+- reference/partner-api-versioning.md: contract stability and deprecation rules
+- reference/partner-api-changelog.md: published partner API changes
+- openapi/partner-openapi.yaml: canonical public OpenAPI contract
+
+Rules for AI agents:
+
+- Treat `openapi/partner-openapi.yaml` as the canonical API contract.
+- Treat `reference/partner-api-versioning.md` as the contract-stability policy.
+- Prefer the SDK path first, direct HTTP second, unpublished internal routes never.
+- Do not assume internal console workflows or private runbooks are available.
+- If a workflow requires information not present in these public docs, surface the gap as a docs bug.
