@@ -3,6 +3,3 @@ node_modules/
 dist/
 public/llms.txt
 public/openapi/
-src/content/docs/guides/
-src/content/docs/reference/partner-api-versioning.md
-src/content/docs/reference/partner-api-changelog.md
