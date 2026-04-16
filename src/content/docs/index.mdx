@@ -1,0 +1,47 @@
+---
+title: Front Of House Docs
+description: Public API, SDK, and integration docs for building and operating Front Of House agents.
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components";
+
+Front Of House exposes a public API, generated SDKs, and an operator CLI for building voice-first property agents.
+
+This docs surface is written for both human developers and external coding agents.
+
+## Start Here
+
+<CardGrid>
+  <Card title="Partner Quickstart" href="/guides/partner-quickstart">
+    Make your first authenticated API call, verify signatures, and wire a basic integration.
+  </Card>
+  <Card title="External Agent Testing" href="/guides/agent-testing">
+    Use this when you want another coding agent to self-serve the integration and expose docs gaps.
+  </Card>
+  <Card title="API Reference" href="/api">
+    Browse the Stainless-generated API and SDK reference for the live public contract.
+  </Card>
+  <Card title="OpenAPI Spec" href="/reference/openapi-spec">
+    Download the canonical public spec and use it directly in tooling.
+  </Card>
+</CardGrid>
+
+## Shortest Successful Path
+
+1. Get a Front Of House account with partner API access.
+2. Generate a service token and find your org UUID.
+3. Make a successful authenticated API call.
+4. Create or configure your first agent.
+5. Add webhooks or tool endpoints and verify signatures.
+6. Use structured errors and request IDs to recover from failures without private support.
+
+## Public Repos
+
+- TypeScript SDK: `iiko38/front-of-house-sdk-typescript`
+- Python SDK: `iiko38/front-of-house-sdk-python`
+- OpenAPI mirror: `iiko38/front-of-house-openapi`
+- Docs site source: `iiko38/front-of-house-docs`
+
+## AI-Agent Rule
+
+If a capable coding agent cannot complete the setup path from this public surface alone, the docs are incomplete.

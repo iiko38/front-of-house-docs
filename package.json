@@ -1,0 +1,24 @@
+{
+  "name": "front-of-house-docs",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "sync:content": "node scripts/sync-docs-source.mjs",
+    "dev": "node scripts/sync-docs-source.mjs && astro dev",
+    "build": "node scripts/sync-docs-source.mjs && astro build",
+    "check": "node scripts/sync-docs-source.mjs && astro check"
+  },
+  "dependencies": {
+    "@astrojs/react": "5.0.3",
+    "@astrojs/starlight": "0.38.3",
+    "@stainless-api/docs": "0.1.0-beta.136",
+    "astro": "6.1.7",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.8",
+    "typescript": "5.3.3"
+  }
+}
