@@ -15,6 +15,24 @@ This docs surface is written for both human developers and external coding agent
   <Card title="Partner Quickstart" href="/guides/partner-quickstart">
     Make your first authenticated API call, verify signatures, and wire a basic integration.
   </Card>
+  <Card title="Auth + Org Scope" href="/guides/authentication-and-org-scope">
+    Correct token flow, required headers, and tenant-scoping behavior.
+  </Card>
+  <Card title="TypeScript SDK" href="/guides/typescript-sdk-quickstart">
+    Build the fastest server-side integration path with `@front-of-house/sdk`.
+  </Card>
+  <Card title="Python SDK (Pilot)" href="/guides/python-sdk-pilot">
+    Use the pilot Python SDK for auth, agents, and webhooks.
+  </Card>
+  <Card title="Webhook Security" href="/guides/webhooks-security">
+    Implement HMAC verification, replay protection, and failure handling.
+  </Card>
+  <Card title="Retries + Idempotency" href="/guides/idempotency-retries-and-rate-limits">
+    Retry safely under network failures and backoff conditions.
+  </Card>
+  <Card title="Errors + Debugging" href="/guides/error-handling-and-debugging">
+    Triage failures quickly with request IDs and a structured evidence packet.
+  </Card>
   <Card title="External Agent Testing" href="/guides/agent-testing">
     Use this when you want another coding agent to self-serve the integration and expose docs gaps.
   </Card>
@@ -30,10 +48,11 @@ This docs surface is written for both human developers and external coding agent
 
 1. Get a Front Of House account with partner API access.
 2. Generate a service token and find your org UUID.
-3. Make a successful authenticated API call.
-4. Create or configure your first agent.
-5. Add webhooks or tool endpoints and verify signatures.
-6. Use structured errors and request IDs to recover from failures without private support.
+3. Make a successful authenticated API call (`agents.list`).
+4. Create, validate, and publish your first agent.
+5. Register webhooks or tool endpoints and verify signatures.
+6. Use idempotency + backoff for mutation retries.
+7. Use structured errors and request IDs to recover from failures without private support.
 
 ## Public Repos
 

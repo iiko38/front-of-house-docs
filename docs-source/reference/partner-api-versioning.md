@@ -14,7 +14,7 @@ Every API response includes:
 API-Version: 2026-04-14
 ```
 
-Partners can read this header to confirm which contract version the live API is implementing. The value is the canonical version from `packages/core/src/api-version.ts`, enforced in CI by `parity:api-version`.
+Partners can read this header to confirm which contract version the live API is implementing.
 
 ---
 
@@ -50,8 +50,8 @@ Deprecation/removal SLA:
 
 ## Breaking change policy
 
-1. The field or operation is marked `deprecated: true` in `Docs/PARTNER_OPENAPI.yaml` with a `description` note of the planned removal date (minimum 90 days from the deprecation commit).
-2. A changelog entry is added to `Docs/PARTNER_API_CHANGELOG.md` under a forthcoming version heading.
+1. The field or operation is marked `deprecated: true` in `openapi/partner-openapi.yaml` with a `description` note of the planned removal date (minimum 90 days from the deprecation commit).
+2. A changelog entry is added to `reference/partner-api-changelog.md` under a forthcoming version heading.
 3. After the deprecation window, the breaking change is released under a new date version.
 4. Partners are expected to monitor the `API-Version` header and the changelog.
 
@@ -59,32 +59,24 @@ Deprecation/removal SLA:
 
 ## Sync invariant
 
-`packages/core/src/api-version.ts` `PARTNER_API_VERSION` and `Docs/PARTNER_OPENAPI.yaml` `info.version` must always match. The CI gate `parity:api-version` (`node scripts/check-openapi-version-sync.mjs`) enforces this and runs in `verify:full`.
-
-If you bump the version, update both files in the same commit.
+`API-Version` header and `openapi/partner-openapi.yaml` `info.version` must always match.
 
 ---
 
 ## Verifying your integration
 
-Run against any accessible API base URL to confirm version compatibility:
+Run against the API base URL to confirm version compatibility:
 
 ```bash
-node scripts/verify-partner-contract.mjs --base-url https://api.frontofhouse.okii.uk
+curl --request GET "https://api.frontofhouse.okii.uk/v1/console/agents?segment=all" \
+  --header "Authorization: Bearer $FOH_SERVICE_TOKEN" \
+  --header "x-org-id: $FOH_ORG_ID" -i
 ```
 
-With authentication:
+Inspect the response header:
 
-```bash
-node scripts/verify-partner-contract.mjs \
-  --base-url https://api.frontofhouse.okii.uk \
-  --service-token $FOH_SERVICE_TOKEN \
-  --org-id $FOH_ORG_ID
+```text
+API-Version: 2026-04-14
 ```
 
-See `Docs/PARTNER_QUICKSTART.md` for full onboarding guidance.
-
-`verify-partner-contract.mjs` now validates behavioral contract assumptions, not just route reachability:
-- response headers (`API-Version`, `Content-Type`, `X-Request-ID`)
-- canonical JSON error shape (`error` + optional `detail|details|remediation`)
-- retry stability with a shared `Idempotency-Key` (when auth credentials are supplied)
+See `guides/partner-quickstart.md` for full onboarding guidance.

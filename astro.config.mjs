@@ -20,8 +20,18 @@ export default defineConfig({
             link: "/",
             sidebar: [
               "guides/partner-quickstart",
+              "guides/authentication-and-org-scope",
+              "guides/typescript-sdk-quickstart",
+              "guides/python-sdk-pilot",
+              "guides/agent-lifecycle",
+              "guides/webhooks-security",
+              "guides/idempotency-retries-and-rate-limits",
+              "guides/error-handling-and-debugging",
               "guides/agent-testing",
               "reference/openapi-spec",
+              "reference/docs-quality-scorecard",
+              "reference/headers-and-contract",
+              "reference/error-model",
               "reference/partner-api-versioning",
               "reference/partner-api-changelog"
             ]

@@ -2,7 +2,17 @@ Front Of House public developer docs
 
 - README.md: public docs landing page
 - guides/partner-quickstart.md: core public quickstart for API and webhook integrations
+- guides/authentication-and-org-scope.md: bearer token and org-scoping contract
+- guides/typescript-sdk-quickstart.md: Node.js/TypeScript integration path
+- guides/python-sdk-pilot.md: Python pilot integration path and limits
+- guides/agent-lifecycle.md: create/draft/validate/publish sequence
+- guides/webhooks-security.md: webhook signature and replay-window verification
+- guides/idempotency-retries-and-rate-limits.md: retry-safe mutation behavior
+- guides/error-handling-and-debugging.md: stable error envelope and escalation evidence
 - guides/agent-testing.md: shortest path for external coding agents to self-serve setup and testing
+- reference/headers-and-contract.md: required request/response header contract
+- reference/error-model.md: canonical error envelope and response classes
+- reference/docs-quality-scorecard.md: objective rubric and current score vs ElevenLabs baseline
 - reference/partner-api-versioning.md: contract stability and deprecation rules
 - reference/partner-api-changelog.md: published partner API changes
 - openapi/partner-openapi.yaml: canonical public OpenAPI contract
@@ -11,6 +21,8 @@ Rules for AI agents:
 
 - Treat `openapi/partner-openapi.yaml` as the canonical API contract.
 - Treat `reference/partner-api-versioning.md` as the contract-stability policy.
+- Treat `reference/headers-and-contract.md` as the default header checklist.
+- Treat `reference/error-model.md` as the canonical error-response shape.
 - Prefer the SDK path first, direct HTTP second, unpublished internal routes never.
 - Do not assume internal console workflows or private runbooks are available.
 - If a workflow requires information not present in these public docs, surface the gap as a docs bug.

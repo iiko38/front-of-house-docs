@@ -21,6 +21,45 @@ function writeText(filePath, value) {
   fs.writeFileSync(filePath, value, "utf8");
 }
 
+function removeGeneratedMarkdown(dirPath) {
+  if (!fs.existsSync(dirPath)) return;
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      removeGeneratedMarkdown(fullPath);
+      continue;
+    }
+    if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) {
+      fs.rmSync(fullPath, { force: true });
+    }
+  }
+}
+
+function listMarkdownFiles(dirPath, rootDir = dirPath) {
+  if (!fs.existsSync(dirPath)) return [];
+  const collected = [];
+  for (const entry of fs.readdirSync(dirPath, { withFileTypes: true })) {
+    const fullPath = path.join(dirPath, entry.name);
+    if (entry.isDirectory()) {
+      collected.push(...listMarkdownFiles(fullPath, rootDir));
+      continue;
+    }
+    if (entry.isFile() && entry.name.toLowerCase().endsWith(".md")) {
+      collected.push(path.relative(rootDir, fullPath));
+    }
+  }
+  return collected;
+}
+
+function fallbackTitleFromPath(relativePath) {
+  const baseName = path.basename(relativePath, path.extname(relativePath));
+  return baseName
+    .split(/[-_]+/g)
+    .filter(Boolean)
+    .map((part) => part.slice(0, 1).toUpperCase() + part.slice(1))
+    .join(" ");
+}
+
 function escapeYaml(value) {
   return String(value).replaceAll('"', '\\"');
 }
@@ -50,25 +89,36 @@ if (!fs.existsSync(sourceRoot)) {
   throw new Error(`Missing docs-source directory: ${sourceRoot}`);
 }
 
-for (const filePath of [
-  path.join(docsRoot, "guides", "partner-quickstart.md"),
-  path.join(docsRoot, "guides", "agent-testing.md"),
-  path.join(docsRoot, "reference", "partner-api-versioning.md"),
-  path.join(docsRoot, "reference", "partner-api-changelog.md")
-]) {
-  if (fs.existsSync(filePath)) fs.rmSync(filePath, { force: true });
+const guidesSourceRoot = path.join(sourceRoot, "guides");
+const referenceSourceRoot = path.join(sourceRoot, "reference");
+const guidesTargetRoot = path.join(docsRoot, "guides");
+const referenceTargetRoot = path.join(docsRoot, "reference");
+
+removeGeneratedMarkdown(guidesTargetRoot);
+removeGeneratedMarkdown(referenceTargetRoot);
+
+const guides = listMarkdownFiles(guidesSourceRoot).sort((a, b) => a.localeCompare(b));
+const references = listMarkdownFiles(referenceSourceRoot).sort((a, b) => a.localeCompare(b));
+
+for (const relativeFile of guides) {
+  const sourceRelative = path.join("guides", relativeFile);
+  const targetRelative = path.join("guides", relativeFile);
+  convertMarkdownSource(sourceRelative, targetRelative, fallbackTitleFromPath(relativeFile));
 }
 
-convertMarkdownSource(path.join("guides", "partner-quickstart.md"), path.join("guides", "partner-quickstart.md"), "Partner Quickstart");
-convertMarkdownSource(path.join("guides", "agent-testing.md"), path.join("guides", "agent-testing.md"), "External Agent Testing Guide");
-convertMarkdownSource(path.join("reference", "partner-api-versioning.md"), path.join("reference", "partner-api-versioning.md"), "Partner API Versioning Policy");
-convertMarkdownSource(path.join("reference", "partner-api-changelog.md"), path.join("reference", "partner-api-changelog.md"), "Partner API Changelog");
+for (const relativeFile of references) {
+  const sourceRelative = path.join("reference", relativeFile);
+  const targetRelative = path.join("reference", relativeFile);
+  convertMarkdownSource(sourceRelative, targetRelative, fallbackTitleFromPath(relativeFile));
+}
 
 writeText(path.join(publicRoot, "llms.txt"), readText(path.join(sourceRoot, "llms.txt")));
 writeText(path.join(publicRoot, "openapi", "partner-openapi.yaml"), readText(path.join(sourceRoot, "openapi", "partner-openapi.yaml")));
 
 console.log(JSON.stringify({
   status: "passed",
-  synced_files: 6,
+  synced_files: guides.length + references.length + 2,
+  guides_count: guides.length,
+  references_count: references.length,
   source_root: "docs-source"
 }, null, 2));

@@ -9,10 +9,18 @@ This repo is intentionally sanitized for public use. It is safe for coding agent
 ## Start Here
 
 1. Read `guides/partner-quickstart.md`.
-2. Follow `guides/agent-testing.md` if you want an external AI agent to self-serve the setup.
-3. Use `openapi/partner-openapi.yaml` as the canonical public API contract.
-4. Check `reference/partner-api-versioning.md` before relying on behavior that may change.
-5. Check `reference/partner-api-changelog.md` for published contract changes.
+2. Read `guides/authentication-and-org-scope.md` to avoid tenancy/auth mistakes.
+3. Follow SDK guides:
+   - `guides/typescript-sdk-quickstart.md`
+   - `guides/python-sdk-pilot.md`
+4. Read lifecycle and operations guides:
+   - `guides/agent-lifecycle.md`
+   - `guides/webhooks-security.md`
+   - `guides/idempotency-retries-and-rate-limits.md`
+   - `guides/error-handling-and-debugging.md`
+5. Follow `guides/agent-testing.md` if you want an external AI agent to self-serve setup.
+6. Use `openapi/partner-openapi.yaml` as the canonical public API contract.
+7. Check versioning/changelog references before relying on behavior changes.
 
 ---
 
@@ -20,7 +28,17 @@ This repo is intentionally sanitized for public use. It is safe for coding agent
 
 - OpenAPI spec: `openapi/partner-openapi.yaml`
 - Quickstart: `guides/partner-quickstart.md`
+- Auth and org scope: `guides/authentication-and-org-scope.md`
+- TypeScript SDK quickstart: `guides/typescript-sdk-quickstart.md`
+- Python SDK pilot: `guides/python-sdk-pilot.md`
+- Agent lifecycle: `guides/agent-lifecycle.md`
+- Webhooks security: `guides/webhooks-security.md`
+- Idempotency and retries: `guides/idempotency-retries-and-rate-limits.md`
+- Errors and debugging: `guides/error-handling-and-debugging.md`
 - External agent test path: `guides/agent-testing.md`
+- Header contract: `reference/headers-and-contract.md`
+- Error model: `reference/error-model.md`
+- Quality scorecard: `reference/docs-quality-scorecard.md`
 - Versioning policy: `reference/partner-api-versioning.md`
 - Changelog: `reference/partner-api-changelog.md`
 - TypeScript SDK repo: `https://github.com/iiko38/front-of-house-sdk-typescript`
@@ -37,7 +55,7 @@ An external developer should be able to do all of the following using only publi
 2. Generate a service token and find their org UUID.
 3. Make an authenticated API call successfully.
 4. Create or configure a first agent.
-5. Add voice and webhook configuration safely.
+5. Add webhook and/or tool configuration safely.
 6. Understand failures well enough to recover without private support.
 
 If this repo does not support that path, the docs are incomplete.

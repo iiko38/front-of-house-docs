@@ -9,6 +9,18 @@ Public developer docs site for Front Of House.
 - `src/content.config.ts` - explicit Starlight docs collection registration for deterministic local and hosted builds
 - `scripts/sync-docs-source.mjs` - converts `docs-source/` into build-ready docs pages and public assets
 
+## Guide Surface
+
+- `guides/partner-quickstart`
+- `guides/authentication-and-org-scope`
+- `guides/typescript-sdk-quickstart`
+- `guides/python-sdk-pilot`
+- `guides/agent-lifecycle`
+- `guides/webhooks-security`
+- `guides/idempotency-retries-and-rate-limits`
+- `guides/error-handling-and-debugging`
+- `guides/agent-testing`
+
 ## Local Development
 
 ```bash
