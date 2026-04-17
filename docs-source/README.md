@@ -11,19 +11,25 @@ This repo is intentionally sanitized for public use. It is safe for coding agent
 
 ## Start Here
 
-1. Read `guides/partner-quickstart.md`.
-2. Read `guides/authentication-and-org-scope.md` to avoid tenancy/auth mistakes.
-3. Follow SDK guides:
-   - `guides/typescript-sdk-quickstart.md`
-   - `guides/python-sdk-pilot.md`
-4. Read lifecycle and operations guides:
-   - `guides/agent-lifecycle.md`
-   - `guides/webhooks-security.md`
-   - `guides/idempotency-retries-and-rate-limits.md`
-   - `guides/error-handling-and-debugging.md`
-5. Follow `guides/agent-testing.md` if you want an external AI agent to self-serve setup.
-6. Use `openapi/partner-openapi.yaml` as the canonical public API contract.
-7. Check versioning/changelog references before relying on behavior changes.
+1. Read `guides/start-by-goal.md` and pick one role-based route first.
+2. Follow `guides/end-to-end-recipes.md` for a deterministic command path.
+3. Use `guides/troubleshooting-decision-trees.md` when a step fails.
+4. Follow `guides/agent-testing.md` if you want an external AI agent to self-serve setup.
+5. Use `openapi/partner-openapi.yaml` as the canonical public API contract.
+6. Check `reference/partner-api-versioning.md` before relying on behavior that may change.
+7. Check `reference/partner-api-changelog.md` for published contract changes.
+
+## Start By Goal (Fast Route Selection)
+
+- Inbound voice flow owner:
+  - start at `guides/start-by-goal.md#inbound-voice-phone-flow`
+  - run `guides/end-to-end-recipes.md#recipe-1-inbound-voice-agent-phone-first`
+- Web widget owner:
+  - start at `guides/start-by-goal.md#web-widget-self-serve-flow`
+  - run `guides/end-to-end-recipes.md#recipe-2-web-widget-agent-web-first`
+- Tool/webhook integration owner:
+  - start at `guides/start-by-goal.md#tool-and-webhook-integration-flow`
+  - run `guides/end-to-end-recipes.md#recipe-3-tool--webhook-automation-flow`
 
 ---
 
@@ -31,17 +37,12 @@ This repo is intentionally sanitized for public use. It is safe for coding agent
 
 - OpenAPI spec: `openapi/partner-openapi.yaml`
 - Quickstart: `guides/partner-quickstart.md`
-- Auth and org scope: `guides/authentication-and-org-scope.md`
-- TypeScript SDK quickstart: `guides/typescript-sdk-quickstart.md`
-- Python SDK pilot: `guides/python-sdk-pilot.md`
-- Agent lifecycle: `guides/agent-lifecycle.md`
-- Webhooks security: `guides/webhooks-security.md`
-- Idempotency and retries: `guides/idempotency-retries-and-rate-limits.md`
-- Errors and debugging: `guides/error-handling-and-debugging.md`
 - External agent test path: `guides/agent-testing.md`
-- Header contract: `reference/headers-and-contract.md`
-- Error model: `reference/error-model.md`
-- Quality scorecard: `reference/docs-quality-scorecard.md`
+- Start by goal: `guides/start-by-goal.md`
+- End-to-end recipes: `guides/end-to-end-recipes.md`
+- Troubleshooting decision trees: `guides/troubleshooting-decision-trees.md`
+- Integration catalog: `reference/integration-catalog.md`
+- Enterprise trust pack: `reference/enterprise-trust.md`
 - Versioning policy: `reference/partner-api-versioning.md`
 - Changelog: `reference/partner-api-changelog.md`
 - TypeScript SDK repo: `https://github.com/iiko38/front-of-house-sdk-typescript`
@@ -58,7 +59,7 @@ An external developer should be able to do all of the following using only publi
 2. Generate a service token and find their org UUID.
 3. Make an authenticated API call successfully.
 4. Create or configure a first agent.
-5. Add webhook and/or tool configuration safely.
+5. Add voice and webhook configuration safely.
 6. Understand failures well enough to recover without private support.
 
 If this repo does not support that path, the docs are incomplete.
