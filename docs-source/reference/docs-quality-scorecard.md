@@ -1,3 +1,6 @@
+---
+title: 'Docs Quality Scorecard (FOH vs ElevenLabs)'
+---
 # Docs Quality Scorecard (FOH vs ElevenLabs)
 
 Date: 2026-04-17

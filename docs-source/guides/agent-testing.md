@@ -1,3 +1,6 @@
+---
+title: 'External Agent Testing Guide'
+---
 # External Agent Testing Guide
 
 Use this guide when another coding agent should integrate without private docs or private repo access.

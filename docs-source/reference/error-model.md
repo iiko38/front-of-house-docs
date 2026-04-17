@@ -1,3 +1,6 @@
+---
+title: 'Error Model'
+---
 # Error Model
 
 FOH Partner API uses a stable JSON error envelope.

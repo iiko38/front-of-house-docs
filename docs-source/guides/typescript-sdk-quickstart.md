@@ -1,3 +1,6 @@
+---
+title: 'TypeScript SDK Quickstart'
+---
 # TypeScript SDK Quickstart
 
 Use this path when your integration service is Node.js/TypeScript.

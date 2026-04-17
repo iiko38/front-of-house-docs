@@ -1,3 +1,6 @@
+---
+title: 'Partner API Versioning Policy'
+---
 # Partner API Versioning Policy
 
 ## Current version: `2026-04-14`

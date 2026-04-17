@@ -1,3 +1,6 @@
+---
+title: 'Partner Quickstart'
+---
 # Partner Quickstart
 
 From zero to a first successful integration in under 15 minutes.

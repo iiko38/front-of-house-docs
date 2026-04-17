@@ -1,3 +1,6 @@
+---
+title: 'Python SDK Pilot'
+---
 # Python SDK Pilot
 
 The FOH Python SDK is a pilot surface focused on core partner operations.

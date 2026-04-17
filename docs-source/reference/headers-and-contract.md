@@ -1,3 +1,6 @@
+---
+title: 'Headers and Request Contract'
+---
 # Headers and Request Contract
 
 This page is the canonical header checklist for the FOH Partner API.

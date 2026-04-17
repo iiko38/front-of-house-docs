@@ -1,3 +1,6 @@
+---
+title: 'Idempotency, Retries, and Rate Limits'
+---
 # Idempotency, Retries, and Rate Limits
 
 This guide defines the retry contract for safe client behavior.

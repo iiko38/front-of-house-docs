@@ -1,3 +1,6 @@
+---
+title: 'Agent Lifecycle: Create -> Draft -> Validate -> Publish'
+---
 # Agent Lifecycle: Create -> Draft -> Validate -> Publish
 
 This guide documents the safest lifecycle for production agent changes.

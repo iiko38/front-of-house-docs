@@ -1,3 +1,6 @@
+---
+title: 'Partner API Changelog'
+---
 # Partner API Changelog
 
 ## 2026-04-14

@@ -1,3 +1,6 @@
+---
+title: 'Error Handling and Debugging'
+---
 # Error Handling and Debugging
 
 Use this guide to reduce time-to-resolution for API integration issues.

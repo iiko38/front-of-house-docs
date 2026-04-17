@@ -1,3 +1,6 @@
+---
+title: 'Front Of House Developer Docs'
+---
 # Front Of House Developer Docs
 
 Public developer docs for the Front Of House partner API, SDKs, and external integration flow.

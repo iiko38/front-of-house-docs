@@ -1,3 +1,6 @@
+---
+title: 'Authentication and Org Scope'
+---
 # Authentication and Org Scope
 
 This guide defines the exact auth and tenancy model for public FOH API calls.
