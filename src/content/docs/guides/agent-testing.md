@@ -1,41 +1,39 @@
 ---
 title: "External Agent Testing Guide"
-description: "Use this guide when you want an external coding agent to integrate with Front Of House without private handholding."
+description: "# External Agent Testing Guide"
 ---
 
-Use this guide when you want an external coding agent to integrate with Front Of House without private handholding.
+# External Agent Testing Guide
 
-The standard is simple: if a capable coding agent cannot complete this flow from public information alone, the public docs are not good enough yet.
+Use this when an external coding agent, junior engineer, or automated harness must integrate without private handholding.
 
----
+The rule is simple: if a capable agent cannot complete this path from public docs alone, the docs are incomplete.
 
 ## Success Criteria
 
-The agent should be able to:
+The agent should finish these with only public references:
 
-1. authenticate against the API,
-2. verify the org context,
-3. create or configure an agent,
-4. connect a webhook or tool endpoint,
-5. understand common failures and recover.
+1. Authenticate against the API.
+2. Verify org context.
+3. Create or configure one agent.
+4. Register one callback.
+5. Run partner contract verification.
 
----
-
-## Prerequisites
+## Public-only prerequisites
 
 - A Front Of House account with partner API access enabled
-- A service token
-- Your org UUID
+- A service token (FOH Console ? Settings ? API)
+- Your org UUID (FOH Console ? Settings ? General)
 - Node.js 18+
-- Optional: a local clone of the main Front Of House repo if you want to build the CLI from source
 
----
+Optional but useful:
 
-## Path A: API + SDK Only
+- `jq` for readable API JSON
+- `uuidgen` for deterministic test IDs
 
-This is the safest public path today.
+## Path A: SDK + REST (recommended)
 
-1. Install the TypeScript SDK:
+1. Install dependencies:
 
 ```bash
 npm install @front-of-house/sdk @front-of-house/tool-sdk
@@ -48,27 +46,52 @@ export FOH_SERVICE_TOKEN="your-service-token-here"
 export FOH_ORG_ID="your-org-uuid-here"
 ```
 
-3. Verify authentication by listing agents:
+3. Verify auth and list org-scoped agents:
 
 ```typescript
-import { FohClient } from "@front-of-house/sdk";
+import { FohClient } from '@front-of-house/sdk'
 
 const client = new FohClient({
   token: process.env.FOH_SERVICE_TOKEN!,
   orgId: process.env.FOH_ORG_ID!,
-});
+  baseUrl: 'https://api.frontofhouse.okii.uk',
+})
 
-const result = await client.agents.list();
-console.log(result);
+const result = await client.agents.list()
+console.log(JSON.stringify(result, null, 2))
 ```
 
-4. Follow `guides/partner-quickstart.md` to create webhooks, verify signatures, and complete your first integration loop.
+4. Follow `guides/partner-quickstart.md` to add a callback endpoint and complete a first end-to-end mutation.
 
----
+Expected pass result:
 
-## Path B: Build the CLI From Source
+- `agents.list()` returns JSON, HTTP `200`.
+- First mutation (`create`/`patchDraft`) returns successful resource payload.
+- Callback registration call returns HTTP `200`/`201`.
 
-The CLI is not yet a separate public package. For now, build it from source from the main repository:
+## Path B: Direct REST (when SDKs cannot be installed)
+
+Authenticate and list org scoped agents:
+
+```bash
+curl --request POST 'https://api.frontofhouse.okii.uk/v1/console/auth/service-token' \
+  --header 'Content-Type: application/json' \
+  --data '{"email":"your@account.com","password":"your-password"}'
+```
+
+Then:
+
+```bash
+curl --request GET 'https://api.frontofhouse.okii.uk/v1/console/agents?segment=all' \
+  --header "Authorization: Bearer $FOH_SERVICE_TOKEN" \
+  --header "x-org-id: $FOH_ORG_ID"
+```
+
+If both calls succeed, continue with `create`, `patchDraft`, and callback registration using documented paths in [PARTNER_OPENAPI.yaml](PARTNER_OPENAPI.yaml).
+
+## Path C: CLI from source (last resort)
+
+The CLI is a private source of truth today. It is useful for diagnosis, not required for first-party onboarding:
 
 ```bash
 git clone https://github.com/iiko38/front-of-house.git
@@ -77,59 +100,84 @@ corepack pnpm -C packages/cli build
 node packages/cli/dist/foh.js --help
 ```
 
-Useful first commands:
+Useful commands:
 
 ```bash
-node packages/cli/dist/foh.js auth login --email you@example.com --password 'your-password' --api-url https://api.frontofhouse.okii.uk
-node packages/cli/dist/foh.js org list
 node packages/cli/dist/foh.js setup --org <org-id> --agent-template viewing-request --agent-name "Demo Agent" --dry-run --json
 node packages/cli/dist/foh.js diag --out foh-diag.json --json
 ```
 
-Current limitation:
+## Failure Recovery for external agents
 
-- CLI bug-report submission is not implemented yet.
-- For now, keep the failing command, stderr, JSON output, and any `X-Request-ID` value from the API.
+When anything fails, execute this checklist before escalating:
 
----
-
-## Failure Recovery Checklist
+1. Capture full request and response payload.
+2. Confirm status code and `X-Request-ID`.
+3. Reproduce with one-command request from a clean shell.
+4. Re-run contract verifier to isolate platform versus app-level failures.
+5. Escalate only with evidence.
 
 ### `401 Unauthorized`
 
-- Service token is missing, expired, or wrong.
-- Recreate the token and retry.
+- Missing or expired token.
+- Re-authenticate at `POST /v1/console/auth/service-token`.
+- Retry in same environment with exact token variable.
 
 ### `403 Forbidden`
 
-- The token is valid but does not have access to the selected org.
-- Confirm org membership and `FOH_ORG_ID`.
+- Token lacks org membership or role.
+- Use `listMyOrgs` to confirm membership.
+- Retry with org UUID from that response.
 
 ### `404 Not Found`
 
-- Usually means the wrong agent, webhook, or template ID.
-- Re-list the resource and retry with the canonical ID.
+- Agent/webhook/tool id mismatch or wrong org.
+- Re-list agents and resources for the active org.
 
 ### Signature verification fails
 
-- Use the raw request body.
-- Verify `x-foh-timestamp` replay-window handling.
-- Use the exact shared secret, not a console token.
+- Ensure raw body middleware keeps byte-exact payload.
+- Use same secret on both sides and synchronized clock.
+- Keep replay window in sync (`300s` default).
 
-### Setup or publish fails
+## What good docs quality means (for AI and humans)
 
-- Treat setup/publish as fail-closed.
-- Inspect the returned blocker or structured error.
-- Do not silently continue with partial configuration.
+A public doc surface is good enough when:
 
----
+- there is one obvious 5-step path to first success,
+- every API failure has a recovery branch,
+- required headers and token shape are unambiguous,
+- there is a documented evidence path (`X-Request-ID`, `FOH` headers, contract check command),
+- and no private runbook or internal-only routes are required.
 
-## What Good Docs Look Like
+If not met, the docs gap should be fixed before accepting the release.
 
-A high-quality public docs surface lets an external coding agent:
+## AI / external-agent pass criteria
 
-- find the auth model quickly,
-- find the canonical API contract quickly,
-- find a shortest path to the first successful agent setup,
-- detect common mistakes without guessing,
-- escalate with enough evidence when a platform bug is likely.
+### Pass
+
+- First successful `agents.list()` call (HTTP `200`)
+- One first-time agent mutation succeeds (`agent.create` or `agent.patchDraft`)
+- Callback registration succeeds (`tool_endpoints` or webhook)
+- `verify-partner-contract` exits with all checks green
+- A complete failure packet is available when anything fails (below)
+
+### No-pass (must fix before release)
+
+- Any required step references private repository files or internal-only docs
+- Developers must guess any auth header, endpoint, or payload shape
+- A failed path cannot be reproduced from public docs with a failure packet
+
+## Bug report format for AI agents and CLI users
+
+When this guide fails, always include at least this block in the report:
+
+```text
+command: <exact command>
+headers: <request headers>
+payload: <request body>
+status: <HTTP status>
+response: <response body>
+x-request-id: <value or n/a>
+next-check: <next command/hypothesis>
+```

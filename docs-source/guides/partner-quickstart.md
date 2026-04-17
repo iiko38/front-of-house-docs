@@ -4,15 +4,23 @@ From zero to a verified integration in under 15 minutes.
 
 ---
 
+## What you'll accomplish
+
+By the end of this guide you can:
+
+- exchange credentials for a service token,
+- make an authenticated API call,
+- create or configure a first agent,
+- register one external endpoint (tool or webhook),
+- verify signatures and recover from common failures.
+
 ## Prerequisites
 
 - A Front Of House account with partner API access enabled
-- A service token (generate one in the FOH Console -> Settings -> API)
-- Your org UUID (visible in Console -> Settings -> General)
+- A service token (generate one in the FOH Console ? Settings ? API)
+- Your org UUID (Console ? Settings ? General)
 - A shared tool signing secret (for `x-foh-signature` verification)
 - Node.js >= 18
-
----
 
 ## Install the SDKs
 
@@ -20,16 +28,28 @@ From zero to a verified integration in under 15 minutes.
 npm install @front-of-house/sdk @front-of-house/tool-sdk
 ```
 
-- `@front-of-house/sdk` - Partner API client (agents, leads, webhooks, reporting).
-- `@front-of-house/tool-sdk` - Tool endpoint helpers (auth verification, signature verification, schema validation, response builders).
-
 Python pilot SDK (currently limited surface: auth + agents/webhooks pilot resources):
 
 ```bash
-pip install -e packages/sdk-python
+python -m pip install -e packages/sdk-python
 ```
 
----
+## One-screen checklist (fastest path)
+
+1. **Authenticate**
+   - Exchange credentials for a token via `/v1/console/auth/service-token`.
+2. **Verify identity and org scope**
+   - Call `listMyOrgs` and copy a valid org UUID.
+3. **Make first successful call**
+   - Call `agents.list()` and confirm a valid response.
+4. **Create/prepare an agent**
+   - Create one if needed.
+5. **Register one callback**
+   - Add either one tool endpoint or one webhook URL.
+6. **Run verification**
+   - Use partner contract verifier and keep its report for your release record.
+
+If any step fails, jump to _Common Failure Mode_ before asking for support.
 
 ## Partner security model (required)
 
@@ -40,21 +60,20 @@ Treat every integration as two separate trust boundaries:
    - Enforce a replay window (default `300s`) and use raw request bytes for signature checks.
    - Use `createToolAuthMiddleware` or `verifyToolRequest` from `@front-of-house/tool-sdk`.
 2. FOH API -> your outbound webhook receiver:
-   - Verify `X-FOH-Signature-V2` (`v1=...`) using canonical input `${x-foh-timestamp}.${rawBody}` and your webhook secret.
-   - Enforce a replay window (recommended: `300s`) using `X-FOH-Timestamp`.
+   - Verify `X-FOH-Signature-V2` (`v1=...`) using `${x-foh-timestamp}.${rawBody}` and your webhook secret.
+   - Enforce a replay window (default `300s`) using `X-FOH-Timestamp`.
    - Keep `X-FOH-Signature` (`sha256=...`) as a compatibility fallback while migrating existing receivers.
    - Treat `X-FOH-Delivery` as a stable delivery ID for dedupe/observability across retries.
 3. Secret handling:
    - Keep service tokens and signing secrets server-side only.
-   - Rotate secrets on compromise and redeploy immediately.
+   - Rotate secrets immediately on suspected leakage and redeploy before continuing.
 
----
-
-## Authenticate - your first API call
+## Authenticate and get your first API response
 
 Set your credentials as environment variables:
 
 ```bash
+export FOH_API_URL="https://api.frontofhouse.okii.uk"
 export FOH_SERVICE_TOKEN="your-service-token-here"
 export FOH_ORG_ID="your-org-uuid-here"
 export FOH_TOOL_SIGNING_SECRET="your-shared-signing-secret"
@@ -68,13 +87,23 @@ import { FohClient } from '@front-of-house/sdk'
 const client = new FohClient({
   token: process.env.FOH_SERVICE_TOKEN!,
   orgId: process.env.FOH_ORG_ID!,
+  baseUrl: process.env.FOH_API_URL!,
 })
 
-const { agents } = await client.agents.list()
-console.log(`You have ${agents.length} agent(s)`)
+const result = await client.agents.list()
+console.log(result)
 ```
 
-Expected response shape:
+Equivalent `curl` command:
+
+```bash
+curl --request GET "$FOH_API_URL/v1/console/agents?segment=all" \
+  --header "Authorization: Bearer $FOH_SERVICE_TOKEN" \
+  --header "x-org-id: $FOH_ORG_ID" \
+  --header "X-Request-ID: $(uuidgen)"
+```
+
+Expected shape (successful):
 
 ```json
 {
@@ -89,20 +118,18 @@ Expected response shape:
 }
 ```
 
----
-
 ## Implement a booking tool endpoint
 
 The FOH runtime calls your tool endpoint when an agent needs to perform a booking action. Your server must:
 
-1. Verify the inbound request is from the FOH runtime (auth + signature + replay window).
-2. Validate the tool call arguments match the expected schema.
-3. Execute your business logic (for example create a booking in your system).
+1. Verify inbound request authenticity (auth + signature + replay window).
+2. Validate tool call arguments.
+3. Execute business logic.
 4. Return a structured `ToolResponse`.
 
 ### Minimal handler (Express)
 
-If you prefer Express instead of the Node `http` reference example, install the extra dependencies first:
+If you prefer Express instead of the Node `http` reference example, install:
 
 ```bash
 npm install express zod
@@ -113,16 +140,15 @@ import express from 'express'
 import {
   captureRawBody,
   createToolAuthMiddleware,
-  validateToolCall,
-  createToolResponse,
   createErrorResponse,
+  createToolResponse,
   ToolAuthError,
+  validateToolCall,
 } from '@front-of-house/tool-sdk'
 import { ZodError } from 'zod'
 
 const app = express()
 
-// Preserve raw request bytes so signature verification is deterministic.
 app.use(express.json({ verify: captureRawBody as any }))
 
 const ORG_ID = process.env.FOH_ORG_ID!
@@ -144,8 +170,6 @@ app.post('/tool/booking', verifyFohToolRequest, (req, res) => {
   try {
     const args = validateToolCall('booking_request', req.body.args)
 
-    console.log('Booking requested:', args)
-
     res.json(
       createToolResponse('booking_request', {
         result: {
@@ -156,20 +180,14 @@ app.post('/tool/booking', verifyFohToolRequest, (req, res) => {
     )
   } catch (err) {
     if (err instanceof ToolAuthError) {
-      res.status(401).json(
-        createErrorResponse('booking_request', err.message, 'AUTH_ERROR'),
-      )
+      res.status(401).json(createErrorResponse('booking_request', err.message, 'AUTH_ERROR'))
       return
     }
     if (err instanceof ZodError) {
-      res.status(400).json(
-        createErrorResponse('booking_request', err.message, 'VALIDATION_ERROR'),
-      )
+      res.status(400).json(createErrorResponse('booking_request', err.message, 'VALIDATION_ERROR'))
       return
     }
-    res.status(500).json(
-      createErrorResponse('booking_request', 'Internal error', 'INTERNAL_ERROR'),
-    )
+    res.status(500).json(createErrorResponse('booking_request', 'Internal error', 'INTERNAL_ERROR'))
   }
 })
 
@@ -178,7 +196,7 @@ app.listen(3001, () => console.log('Tool server listening on :3001'))
 
 ### Register your tool URL with the FOH runtime
 
-Once your server is deployed, tell the FOH runtime where to call it:
+After deploy, attach it to the agent:
 
 ```typescript
 await client.agents.patchDraft(agentId, {
@@ -188,47 +206,28 @@ await client.agents.patchDraft(agentId, {
 })
 ```
 
-The runtime should call this URL with:
+FOH runtime will call with:
 
 - `Authorization: Bearer <token>`
 - `x-org-id`
 - `x-foh-timestamp`
 - `x-foh-signature`
 
-`verifyToolRequest` and `createToolAuthMiddleware` validate both org scope and FOH authenticity.
-
----
+`verifyToolRequest` and `createToolAuthMiddleware` validate both org scope and authenticity.
 
 ## Handle errors
 
-| Error class | When thrown | HTTP status to return |
-|-------------|-------------|-----------------------|
-| `ToolAuthError` | Missing or invalid auth/signature headers, org mismatch, stale replay window | `401` |
-| `ZodError` | Tool call args do not match the schema for that tool ID | `400` |
+Use this before opening support tickets:
 
-All error responses should use `createErrorResponse(toolId, message, code)` so the FOH runtime can relay structured errors to the conversation.
+| Error class | When seen | HTTP status |
+|-------------|-----------|------------|
+| `ToolAuthError` | Missing/invalid auth headers, org mismatch, stale replay window | `401` |
+| `ZodError` | Tool arguments do not match schema | `400` |
+| `BAD_GATEWAY` from runtime | Tool endpoint timeout/downstream outage | `502` |
 
----
-
-## Available tool IDs
-
-The following tool IDs are currently defined in `@front-of-house/tool-sdk`:
-
-| Tool ID | Purpose |
-|---------|---------|
-| `booking_request` | Book a property viewing or appointment |
-| `availability_check` | Check availability for a date/time slot |
-| `crm_task` | Create a task in your CRM |
-| `follow_up_message` | Schedule a follow-up message |
-| `lead_status_update` | Update lead status in your system |
-
-Validate args for any of these with `validateToolCall(toolId, args)`.
-
----
+All errors should use `createErrorResponse(toolId, message, code)`.
 
 ## Verify your integration
-
-Before going live, run the partner contract verifier against your API (or FOH staging):
 
 ```bash
 node scripts/verify-partner-contract.mjs \
@@ -239,7 +238,7 @@ node scripts/verify-partner-contract.mjs \
 
 Expected output (all checks pass):
 
-```
+```bash
 Verifying partner contract against: https://api.frontofhouse.okii.uk
 
   OK health: HTTP 200, API-Version: 2026-04-14
@@ -252,7 +251,7 @@ Verifying partner contract against: https://api.frontofhouse.okii.uk
 Result: 6 passed, 0 failed, 0 skipped
 ```
 
-To save a JSON report for your CI artifacts:
+To persist artifacts:
 
 ```bash
 node scripts/verify-partner-contract.mjs \
@@ -262,16 +261,51 @@ node scripts/verify-partner-contract.mjs \
   --report partner-contract-report.json
 ```
 
----
+## Common failure modes
 
-## Reference implementation
+| Symptom | Likely cause | Fast recovery |
+|---|---|---|
+| `401 Unauthorized` | Missing/expired token | Re-auth at `auth/service-token`, replace token, retry with `Authorization: Bearer`. |
+| `403 Forbidden` | Token valid but not scoped to org | Verify token belongs to org using `listMyOrgs` and set `FOH_ORG_ID`. |
+| `404 Not Found` | Wrong IDs | Re-list agents/webhooks before using IDs. |
+| Signature check fails | Wrong secret/raw body | Ensure middleware receives raw bytes and exact shared secret. |
+| Repeated `403` on setup path | Incompatible migration state | Inspect response JSON + `X-Request-ID`, then re-run setup with unchanged org + clean idempotency keys. |
 
-See [`examples/booking-tool/`](../examples/booking-tool/README.md) for a complete, typechecked reference implementation using Node's built-in `http` module (no framework dependency).
+## Reference materials
 
----
+- [`examples/booking-tool/`](../examples/booking-tool/README.md): complete reference for tool server + SDK call flow.
+- [`Docs/PARTNER_OPENAPI.yaml`](PARTNER_OPENAPI.yaml): full contract.
+- [`Docs/PARTNER_API_VERSIONING.md`](PARTNER_API_VERSIONING.md): header + versioning policy.
+- [`packages/sdk-ts/README.md`](../packages/sdk-ts/README.md): SDK surface, auth, and error model.
 
-## Next steps
+## For AI and external agents
 
-- [`Docs/PARTNER_OPENAPI.yaml`](PARTNER_OPENAPI.yaml) - Full OpenAPI 3.1 contract for the partner API surface.
-- [`Docs/PARTNER_API_VERSIONING.md`](PARTNER_API_VERSIONING.md) - Versioning policy, header semantics, breaking change rules, deprecation timeline.
-- [`packages/sdk-ts/README.md`](../packages/sdk-ts/README.md) - Full SDK reference (all resources, error types, idempotency).
+The docs are considered incomplete until a capable external coding agent can complete the following with public information only:
+
+1. A first successful `agents.list()` call.
+2. One successful `agents.create()` or `agents.patchDraft()` mutation.
+3. One working callback registration (`tool_endpoints` or webhook).
+4. A clean contract verification report (`verify-partner-contract`).
+
+### AI/Human pass criteria
+
+Use this as the acceptance contract before shipping docs changes:
+
+1. `agents.list()` returns HTTP `200` with a parseable array of agents.
+2. One agent mutation returns HTTP `200`/`201` and includes an id.
+3. One callback registration returns HTTP `200`/`201`.
+4. `node scripts/verify-partner-contract.mjs --report ...` completes with `status=passed` and no failures.
+5. The above can be performed without references to private-only documentation.
+
+### Unresolved failure packet (required)
+
+Any unresolved issue must include:
+
+- failing command (copy/paste exact)
+- request headers and request body
+- response status
+- response body
+- `X-Request-ID` from response headers
+- next action taken
+
+If all five items are not present, route issues are not actionable by support or other agents.
